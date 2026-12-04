@@ -2,6 +2,7 @@ package io.iotdbeco.treeorm;
 
 public final class TreeQuery {
     private final String devicePath;
+    private final String tableName;
     private final Long startTime;
     private final Long endTime;
     private final String[] aggregations;
@@ -16,6 +17,7 @@ public final class TreeQuery {
 
     private TreeQuery(Builder builder) {
         this.devicePath = builder.devicePath;
+        this.tableName = builder.tableName;
         this.startTime = builder.startTime;
         this.endTime = builder.endTime;
         this.aggregations = builder.aggregations;
@@ -34,6 +36,7 @@ public final class TreeQuery {
     }
 
     public String getDevicePath() { return devicePath; }
+    public String getTableName() { return tableName; }
     public Long getStartTime() { return startTime; }
     public Long getEndTime() { return endTime; }
     public String[] getAggregations() { return aggregations; }
@@ -48,6 +51,7 @@ public final class TreeQuery {
 
     public static final class Builder {
         private String devicePath;
+        private String tableName;
         private Long startTime;
         private Long endTime;
         private String[] aggregations;
@@ -61,6 +65,7 @@ public final class TreeQuery {
         private Integer limit;
 
         public Builder devicePath(String value) { this.devicePath = value; return this; }
+        public Builder tableName(String value) { this.tableName = value; return this; }
         public Builder startTime(Long value) { this.startTime = value; return this; }
         public Builder endTime(Long value) { this.endTime = value; return this; }
         public Builder aggregations(String[] value) { this.aggregations = value; return this; }

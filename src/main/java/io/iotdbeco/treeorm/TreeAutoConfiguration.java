@@ -40,6 +40,9 @@ public class TreeAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(TreeModel.class)
     public TreeModel treeModel(TreeConnectionProvider connectionProvider, TreeStatementGenerator statementGenerator) {
+        if (statementGenerator.isTableModel()) {
+            return new TableModelImpl(connectionProvider, statementGenerator);
+        }
         return new TreeModelImpl(connectionProvider, statementGenerator);
     }
 }

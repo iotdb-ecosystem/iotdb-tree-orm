@@ -2,22 +2,23 @@
 
 [English](README.md) | 中文
 
-一个面向 IoTDB Tree 数据模型的 JDBC ORM 提供者：生成 Tree SQL、绑定命名参数、把查询结果映射到 Java 字段，并提供 Spring Boot 自动配置。
+一个支持 Tree 与表模型的 JDBC ORM 提供者：按模型生成 SQL、绑定命名参数、把查询结果映射到 Java 字段，并提供 Spring Boot 自动配置。
 
 [![CI](https://github.com/iotdb-ecosystem/iotdb-tree-orm/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/iotdb-ecosystem/iotdb-tree-orm/actions/workflows/ci.yml)
 
 ## 功能说明
 
-- 生成 Tree 模型语句（`select ... from <device>`、`insert into <device>`），并通过 `TreeModel` 在连接池的 JDBC 连接上执行。
+- 生成 Tree 模型语句（`select ... from <device>`、`insert into <device>`）和表模型语句（`select ... from <table>`、`insert into <table>`），并通过连接池的 JDBC 连接执行。
 - 用 `TreeStatementGenerator` 把 `#{name}` 占位符展开为 JDBC 占位符、绑定参数、展开集合，空集合转换为 `NULL`。
-- 把结果列映射到 `TreeEntity` 子类；`ts`、`time` 或 `timestamp` 字段承载时间戳，非空字段成为测点。
-- 执行前校验 Tree 规则：不支持带表名前缀或 tag 的插入、不支持按非时间列排序、窗口查询只允许一个 interval 加起止时间。
+- 把结果列映射到实体字段；`ts`、`time` 或 `timestamp` 字段承载时间戳。
+- 使用 `TableEntity` 和 `@TableTag` 映射表标签；其他非空实体字段作为数据列写入。
+- 执行前按模型校验查询规则；表查询支持过滤、分组、排序、limit 和 offset，不支持时间窗口分组。
 
 ## 兼容性
 
-| IoTDB 版本 | 数据模型 | 协议 | JDK |
+| 服务端版本 | 数据模型 | 协议 | JDK |
 |---|---|---|---|
-| 2.x | Tree | JDBC（`jdbc:iotdb://<host>:6667/`，`iotdb-jdbc` 2.0.6） | Java 8 及以上 |
+| 2.x | Tree 与表模型 | JDBC | Java 8 及以上 |
 
 - Spring Boot 2.3.7 自动配置是可选的：也可以通过 `TreeModel`、`TreeQuery`、`TreeStatementGenerator` 把本库当作普通依赖使用。
 - HikariCP 3.4.5 提供连接池；所有配置项都位于 `treeorm` 前缀下。
@@ -40,7 +41,7 @@ mvn -B -ntp verify
 mvn -B -ntp verify
 ```
 
-10 个单元测试覆盖 SQL 生成、命名参数展开、实体映射与连接池默认值；不需要 IoTDB 实例，这正是 CI 执行的命令。有关 Tree 模型的结论都是对照生成的 SQL 验证的，而不是对照真实服务器。
+单元测试覆盖 SQL 生成、命名参数展开、实体映射与连接池配置；不需要服务器实例，这正是 CI 执行的命令。有关模型的结论都是对照生成的 SQL 验证的，而不是对照真实服务器。
 
 ## 配置
 
@@ -57,6 +58,7 @@ mvn -B -ntp verify
 
 ```yaml
 treeorm:
+  model: tree
   url: jdbc:iotdb://127.0.0.1:6667/
   database: root.factory
   username: root
@@ -88,6 +90,33 @@ List<Reading> readings = treeModel.executeQuery(Reading.class, query);
 ```
 
 低于配置数据库的设备路径会相对它解析，完整的 `root.*` 路径则直接使用。任意 `groupBy` 和按非时间列排序都会在执行 SQL 之前被拒绝。
+
+## 表模型
+
+将 `treeorm.model` 设为 `table`，并将 `treeorm.database` 设为数据库标识符。数据源会在 JDBC URL 中选择该数据库并配置表 SQL 方言。使用 ORM 前需预先创建表结构；实体字段和标签注解要与表列对应。
+
+```java
+public class Reading extends TableEntity {
+    public Long ts;
+    @TableTag
+    public String site;
+    public Double temperature;
+
+    public Reading() { }
+}
+
+TreeQuery query = TreeQuery.builder()
+    .tableName("readings")
+    .startTime(1_700_000_000_000L)
+    .endTime(1_700_000_060_000L)
+    .groupBy(new String[] {"site"})
+    .limit(100)
+    .build();
+
+List<Reading> readings = tableModel.executeQuery(Reading.class, query);
+```
+
+插入 `TableEntity` 前需设置 `tableName`。时间戳字段会写入 `time` 列；使用 `@TableTag` 标记标签列，其他非空字段作为数据列写入。连接使用配置的数据库名，因此表名本身不需要数据库前缀。
 
 ## 项目状态
 

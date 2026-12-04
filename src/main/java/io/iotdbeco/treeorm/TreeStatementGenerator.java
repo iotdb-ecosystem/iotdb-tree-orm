@@ -19,15 +19,20 @@ public class TreeStatementGenerator {
     private static final Pattern NAMED_PARAMETER = Pattern.compile("#\\{([^}]+)}");
 
     private final TreeProperties properties;
+    private final TableStatementGenerator tableStatementGenerator;
 
     public TreeStatementGenerator(TreeProperties properties) {
         if (properties == null) {
             throw new IllegalArgumentException("Properties are required");
         }
         this.properties = properties;
+        this.tableStatementGenerator = new TableStatementGenerator(properties);
     }
 
     public String generateSelect(Class<?> type, TreeQuery query) {
+        if (isTableModel()) {
+            return tableStatementGenerator.generateSelect(type, query);
+        }
         if (type == null || query == null) {
             throw new TreeException("Query type and conditions are required");
         }
@@ -186,6 +191,9 @@ public class TreeStatementGenerator {
     }
 
     public TreeStatement generateInsertPlan(Object object) {
+        if (isTableModel()) {
+            return tableStatementGenerator.generateInsertPlan(object);
+        }
         if (object == null || !(object instanceof TreeEntity)) {
             throw new TreeException("Insert entities must extend TreeEntity");
         }
@@ -253,6 +261,10 @@ public class TreeStatementGenerator {
             throw new TreeException("Invalid device path: " + candidate);
         }
         return candidate;
+    }
+
+    public boolean isTableModel() {
+        return "table".equalsIgnoreCase(properties.getModel() == null ? "" : properties.getModel().trim());
     }
 
     private static List<Field> dataFields(Class<?> type) {

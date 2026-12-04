@@ -3,6 +3,7 @@ package io.iotdbeco.treeorm;
 public class TreeProperties {
     private String driverClassName = "org.apache.iotdb.jdbc.IoTDBDriver";
     private String url = "jdbc:iotdb://127.0.0.1:6667/";
+    private String model = "tree";
     private String database = "";
     private String username = "root";
     private String password = "root";
@@ -16,6 +17,8 @@ public class TreeProperties {
     public void setDriverClassName(String value) { this.driverClassName = value; }
     public String getUrl() { return url; }
     public void setUrl(String value) { this.url = value; }
+    public String getModel() { return model; }
+    public void setModel(String value) { this.model = value; }
     public String getDatabase() { return database; }
     public void setDatabase(String value) { this.database = value; }
     public String getUsername() { return username; }
