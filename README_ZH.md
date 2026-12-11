@@ -93,10 +93,6 @@ List<Reading> readings = treeModel.executeQuery(Reading.class, query);
 
 上游候选项目。计划进入 apache/iotdb-extras；apache/iotdb-extras 的维护者欢迎接收本代码——请提交 issue，我们会转移代码或共同维护。
 
-## 上游来源
-
-本项目是 [`hxshun/TDengineORM`](https://github.com/hxshun/TDengineORM) 的 Apache IoTDB 对应实现，该上游是面向 TDengine 的 ORM 集成。上游仓未声明可复用的开源协议，因此本项目是面向 Apache IoTDB 独立编写的实现，仅参考上游的功能范围与行为，不含上游代码。
-
 ## 许可证
 
 Apache-2.0，详见 [LICENSE](LICENSE)。
